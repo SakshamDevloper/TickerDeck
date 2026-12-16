@@ -104,52 +104,63 @@ function LoginPage({ onLogin, onSwitchToSignup, loading, error }: {
 }) {
   const [email, setEmail] = useState(localStorage.getItem("tickerdeck_email") || "gouravsethi@gmail.com");
   const [password, setPassword] = useState(localStorage.getItem("tickerdeck_password") || "gourav@1234");
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0f172a", color: "#fff", fontFamily: "system-ui, -apple-system, sans-serif", padding: 20, boxSizing: "border-box" }}>
-      <div style={{ background: "#1e293b", padding: "40px 48px", borderRadius: 12, boxShadow: "0 10px 40px rgba(0,0,0,0.5)", textAlign: "center", maxWidth: 400, width: "100%", boxSizing: "border-box" }}>
-        <h1 style={{ margin: "0 0 8px", fontSize: 24, letterSpacing: -0.5 }}>TickerDeck</h1>
-        <p style={{ margin: "0 0 8px", color: "#94a3b8", fontSize: 14 }}>Sign in to continue</p>
-        {error && <div style={{ marginBottom: 16, color: "#fca5b0", fontSize: 12 }}>{error}</div>}
-        <form onSubmit={(e) => { e.preventDefault(); onLogin(email, password); }} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ textAlign: "left" }}>
-            <label style={{ display: "block", marginBottom: 6, fontSize: 13, color: "#cbd5e1" }}>Email</label>
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1>TickerDeck</h1>
+        <p className="subtitle">Sign in to continue</p>
+        {error && <div className="error-text">{error}</div>}
+        <form onSubmit={(e) => { e.preventDefault(); onLogin(email, password); }} className="auth-form">
+          <div className="form-group">
+            <label htmlFor="login-email">Email</label>
             <input
+              id="login-email"
               name="email"
               type="email"
               autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              style={{ width: "100%", padding: 10, borderRadius: 6, border: "none", outline: "none", fontSize: 14, boxSizing: "border-box" }}
+              className="form-input"
+              placeholder="you@example.com"
             />
           </div>
-          <div style={{ textAlign: "left" }}>
-            <label style={{ display: "block", marginBottom: 6, fontSize: 13, color: "#cbd5e1" }}>Password</label>
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              style={{ width: "100%", padding: 10, borderRadius: 6, border: "none", outline: "none", fontSize: 14, boxSizing: "border-box" }}
-            />
+          <div className="form-group">
+            <label htmlFor="login-password">Password</label>
+            <div className="password-wrap">
+              <input
+                id="login-password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="form-input"
+                placeholder="Enter password"
+              />
+              <button
+                type="button"
+                className="eye-btn"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword((v) => !v)}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            style={{ width: "100%", padding: 10, borderRadius: 6, border: "none", background: loading ? "#64748b" : "#3b82f6", color: "#fff", fontSize: 14, fontWeight: 600, cursor: loading ? "not-allowed" : "pointer" }}
-          >
+          <button type="submit" disabled={loading} className="submit-btn">
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
-        <div style={{ marginTop: 16, fontSize: 12, color: "#94a3b8" }}>
-          Don't have an account? <span style={{ color: "#3b82f6", cursor: "pointer", textDecoration: "underline" }} onClick={onSwitchToSignup}>Sign up</span>
+        <div className="links">
+          Don't have an account? <button type="button" className="link-btn" onClick={onSwitchToSignup}>Sign up</button>
         </div>
-        <div style={{ marginTop: 12, fontSize: 12, color: "#94a3b8" }}>
-          <span style={{ color: "#3b82f6", cursor: "pointer", textDecoration: "underline" }} onClick={() => onLogin("demo@tickerdeck.local", "demo1234")}>Try demo account</span>
+        <div className="links">
+          <button type="button" className="link-btn" onClick={() => onLogin("demo@tickerdeck.local", "demo1234")}>Try demo account</button>
         </div>
       </div>
     </div>
@@ -164,49 +175,60 @@ function SignupPage({ onSignup, onSwitchToLogin, loading, error }: {
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0f172a", color: "#fff", fontFamily: "system-ui, -apple-system, sans-serif", padding: 20, boxSizing: "border-box" }}>
-      <div style={{ background: "#1e293b", padding: "40px 48px", borderRadius: 12, boxShadow: "0 10px 40px rgba(0,0,0,0.5)", textAlign: "center", maxWidth: 400, width: "100%", boxSizing: "border-box" }}>
-        <h1 style={{ margin: "0 0 8px", fontSize: 24, letterSpacing: -0.5 }}>TickerDeck</h1>
-        <p style={{ margin: "0 0 8px", color: "#94a3b8", fontSize: 14 }}>Create your account</p>
-        {error && <div style={{ marginBottom: 16, color: "#fca5b0", fontSize: 12 }}>{error}</div>}
-        <form onSubmit={(e) => { e.preventDefault(); onSignup(email, password); }} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ textAlign: "left" }}>
-            <label style={{ display: "block", marginBottom: 6, fontSize: 13, color: "#cbd5e1" }}>Email</label>
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1>TickerDeck</h1>
+        <p className="subtitle">Create your account</p>
+        {error && <div className="error-text">{error}</div>}
+        <form onSubmit={(e) => { e.preventDefault(); onSignup(email, password); }} className="auth-form">
+          <div className="form-group">
+            <label htmlFor="signup-email">Email</label>
             <input
+              id="signup-email"
               name="email"
               type="email"
               autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              style={{ width: "100%", padding: 10, borderRadius: 6, border: "none", outline: "none", fontSize: 14, boxSizing: "border-box" }}
+              className="form-input"
+              placeholder="you@example.com"
             />
           </div>
-          <div style={{ textAlign: "left" }}>
-            <label style={{ display: "block", marginBottom: 6, fontSize: 13, color: "#cbd5e1" }}>Password (min 8 chars)</label>
-            <input
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              style={{ width: "100%", padding: 10, borderRadius: 6, border: "none", outline: "none", fontSize: 14, boxSizing: "border-box" }}
-            />
+          <div className="form-group">
+            <label htmlFor="signup-password">Password (min 8 chars)</label>
+            <div className="password-wrap">
+              <input
+                id="signup-password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="form-input"
+                placeholder="Min 8 characters"
+              />
+              <button
+                type="button"
+                className="eye-btn"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword((v) => !v)}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            style={{ width: "100%", padding: 10, borderRadius: 6, border: "none", background: loading ? "#64748b" : "#3b82f6", color: "#fff", fontSize: 14, fontWeight: 600, cursor: loading ? "not-allowed" : "pointer" }}
-          >
+          <button type="submit" disabled={loading} className="submit-btn">
             {loading ? "Creating account..." : "Sign Up"}
           </button>
         </form>
-        <div style={{ marginTop: 16, fontSize: 12, color: "#94a3b8" }}>
-          Already have an account? <span style={{ color: "#3b82f6", cursor: "pointer", textDecoration: "underline" }} onClick={onSwitchToLogin}>Sign in</span>
+        <div className="links">
+          Already have an account? <button type="button" className="link-btn" onClick={onSwitchToLogin}>Sign in</button>
         </div>
       </div>
     </div>
@@ -307,32 +329,20 @@ export default function App() {
   }, []);
 
   if (!isAuthenticated) {
-    return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0f172a", color: "#fff", fontFamily: "system-ui, -apple-system, sans-serif", padding: 20, boxSizing: "border-box" }}>
-      <div style={{ background: "#1e293b", padding: "40px 48px", borderRadius: 12, boxShadow: "0 10px 40px rgba(0,0,0,0.5)", textAlign: "center", maxWidth: 400, width: "100%", boxSizing: "border-box" }}>
-          <h1 style={{ margin: "0 0 8px", fontSize: 24, letterSpacing: -0.5 }}>TickerDeck</h1>
-          {authMode === "login" ? (
-            <>
-              <LoginPage
-                onLogin={handleLoginSubmit}
-                onSwitchToSignup={() => setAuthMode("signup")}
-                loading={authLoading}
-                error={authError}
-              />
-            </>
-          ) : (
-            <>
-              <SignupPage
-                onSignup={handleSignupSubmit}
-                onSwitchToLogin={() => setAuthMode("login")}
-                loading={authLoading}
-                error={authError}
-              />
-            </>
-          )}
-          {authLoading && <div style={{ marginTop: 12, fontSize: 12, color: "#94a3b8" }}>Processing...</div>}
-        </div>
-      </div>
+    return authMode === "login" ? (
+      <LoginPage
+        onLogin={handleLoginSubmit}
+        onSwitchToSignup={() => { setAuthError(""); setAuthMode("signup"); }}
+        loading={authLoading}
+        error={authError}
+      />
+    ) : (
+      <SignupPage
+        onSignup={handleSignupSubmit}
+        onSwitchToLogin={() => { setAuthError(""); setAuthMode("login"); }}
+        loading={authLoading}
+        error={authError}
+      />
     );
   }
 
