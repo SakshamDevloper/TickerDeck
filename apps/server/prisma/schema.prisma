@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Exchange {
+  NSE
+  BSE
+}
+
+enum ChartType {
+  LINE
+  AREA
+  CANDLE
+}
+
+enum Timeframe {
+  T1D
+  T1W
+  T1M
+  T3M
+  T6M
+  T1Y
+  T5Y
+  MAX
+}
+
+model User {
+  id               String            @id @default(cuid())
+  email            String            @unique
+  passwordHash     String            @map("password_hash")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  dashboards       Dashboard[]
+  watchlists       Watchlist[]
+  chartPreferences ChartPreference[]
+
+  @@map("users")
+}
+
+model Instrument {
+  id                   String            @id @default(cuid())
+  symbol               String
+  companyName          String            @map("company_name")
+  exchange             Exchange
+  provider             String
+  providerInstrumentId String            @map("provider_instrument_id")
+  instrumentType       String            @default("EQUITY") @map("instrument_type")
+  isin                 String?
+  createdAt            DateTime          @default(now()) @map("created_at")
+  updatedAt            DateTime          @updatedAt @map("updated_at")
+  dashboardStocks      DashboardStock[]
+  watchlistStocks      WatchlistStock[]
+
+  @@unique([symbol, exchange])
+  @@unique([provider, providerInstrumentId])
+  @@index([symbol])
+  @@index([companyName])
+  @@map("instruments")
+}
+
+model Dashboard {
+  id                  String           @id @default(cuid())
+  userId              String           @map("user_id")
+  dashboardName       String           @default("My Dashboard") @map("dashboard_name")
+  layoutConfiguration Json             @default("{}") @map("layout_configuration")
+  createdAt           DateTime         @default(now()) @map("created_at")
+  updatedAt           DateTime         @updatedAt @map("updated_at")
+  user                User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stocks              DashboardStock[]
+
+  @@index([userId])
+  @@map("dashboards")
+}
+
+model DashboardStock {
+  id          String     @id @default(cuid())
+  dashboardId String     @map("dashboard_id")
+  instrumentId String    @map("instrument_id")
+  chartType   ChartType  @default(CANDLE) @map("chart_type")
+  timeframe   Timeframe  @default(T1D)
+  position    Int        @default(0)
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  dashboard   Dashboard  @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+  instrument  Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict)
+
+  @@unique([dashboardId, instrumentId])
+  @@index([dashboardId, position])
+  @@index([instrumentId])
+  @@map("dashboard_stocks")
+}
+
+model Watchlist {
+  id        String           @id @default(cuid())
+  userId    String           @map("user_id")
+  name      String
+  createdAt DateTime         @default(now()) @map("created_at")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stocks    WatchlistStock[]
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("watchlists")
+}
+
+model WatchlistStock {
+  id           String     @id @default(cuid())
+  watchlistId  String     @map("watchlist_id")
+  instrumentId String     @map("instrument_id")
+  watchlist    Watchlist  @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  instrument   Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict)
+
+  @@unique([watchlistId, instrumentId])
+  @@index([watchlistId])
+  @@map("watchlist_stocks")
+}
+
+model ChartPreference {
+  id                 String   @id @default(cuid())
+  userId             String   @unique @map("user_id")
+  chartConfiguration Json     @default("{}") @map("chart_configuration")
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("chart_preferences")
+}

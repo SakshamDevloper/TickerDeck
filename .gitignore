@@ -1,0 +1,12 @@
+node_modules/
+.next/
+dist/
+coverage/
+data/
+.cache/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+apps/server/prisma/generated/

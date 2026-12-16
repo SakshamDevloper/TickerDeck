@@ -1,0 +1,33 @@
+{
+  "family": "tickerdeck-server",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::525746261864:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "server",
+      "image": "525746261864.dkr.ecr.ap-southeast-2.amazonaws.com/tickerdeck-server:latest",
+      "portMappings": [{"containerPort": 4000, "protocol": "tcp"}],
+      "essential": true,
+      "environment": [
+        {"name": "NODE_ENV", "value": "production"},
+        {"name": "PORT", "value": "4000"},
+        {"name": "DATABASE_URL", "value": "postgresql://postgres:TickerDeck123!@tickerdeck-db.cz20eq4kqopq.ap-southeast-2.rds.amazonaws.com:5432/tickerdeck"},
+        {"name": "JWT_SECRET", "value": "change-this-to-a-long-random-secret-32-chars-min"},
+        {"name": "FRONTEND_ORIGIN", "value": "*"},
+        {"name": "MARKET_DATA_PROVIDER", "value": "yahoo"},
+        {"name": "ALLOW_DEMO_IN_PRODUCTION", "value": "true"}
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "ecs-tickerdeck-server",
+          "awslogs-region": "ap-southeast-2",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

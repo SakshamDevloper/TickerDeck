@@ -1,0 +1,32 @@
+{
+  "name": "tickerdeck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TickerDeck - real-time multi-stock market monitor for NSE/BSE",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c cyan,magenta \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "npm run dev -w @tickerdeck/server",
+    "dev:web": "npm run dev -w @tickerdeck/web",
+    "build": "npm run build -w @tickerdeck/server && npm run build -w @tickerdeck/web",
+    "start": "concurrently -n server,web -c cyan,magenta \"npm:start:server\" \"npm:start:web\"",
+    "start:server": "npm run start -w @tickerdeck/server",
+    "start:web": "npm run start -w @tickerdeck/web",
+    "test": "npm run test -w @tickerdeck/server && npm run test -w @tickerdeck/web",
+    "test:server": "npm run test -w @tickerdeck/server",
+    "test:web": "npm run test -w @tickerdeck/web",
+    "typecheck": "npm run typecheck -w @tickerdeck/server && npm run typecheck -w @tickerdeck/web",
+    "db:generate": "prisma generate --schema apps/server/prisma/schema.prisma",
+    "db:migrate": "prisma migrate deploy --schema apps/server/prisma/schema.prisma",
+    "db:push": "prisma db push --schema apps/server/prisma/schema.prisma",
+    "loadtest": "npm run loadtest -w @tickerdeck/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
