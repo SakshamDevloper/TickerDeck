@@ -6,8 +6,8 @@ import LineChart from "./components/LineChart";
 import { buildSeedCandles, isStaleJump } from "./components/candle-builder";
 
 const NSE_EXCHANGE = "NSE" as const;
-const API_BASE = "http://13.236.84.160:4000";
-const SOCKET_URL = "http://13.236.84.160:4000";
+const API_BASE = "http://d2efqmpd42d0kk.cloudfront.net";
+const SOCKET_URL = "http://d2efqmpd42d0kk.cloudfront.net";
 const PAGES: string[][] = [
   ["HDFCBANK", "VOLTAS", "BHARTIARTL", "SBIN", "ETERNAL", "TCS", "TATASTEEL", "BAJFINANCE"],
   ["TMCV", "PFC", "NETWEB", "KOTAKBANK", "ITC", "ASHOKLEY", "ULTRACEMCO", "IDFCFIRSTB"],
@@ -175,6 +175,7 @@ function SignupPage({ onSignup, onSwitchToLogin, loading, error }: {
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -223,7 +224,35 @@ function SignupPage({ onSignup, onSwitchToLogin, loading, error }: {
               </button>
             </div>
           </div>
-          <button type="submit" disabled={loading} className="submit-btn">
+          <div className="form-group">
+            <label htmlFor="signup-confirm-password">Confirm Password</label>
+            <div className="password-wrap">
+              <input
+                id="signup-confirm-password"
+                name="confirmPassword"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                required
+                minLength={8}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="form-input"
+                placeholder="Min 8 characters"
+              />
+              <button
+                type="button"
+                className="eye-btn"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword((v) => !v)}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+          </div>
+          <div style={{ marginTop: 8, fontSize: 12, color: "#94a3b8" }}>
+            {password !== confirmPassword && <span style={{ color: "#fca5b0" }}>Passwords do not match</span>}
+          </div>
+          <button type="submit" disabled={loading || password !== confirmPassword} className="submit-btn">
             {loading ? "Creating account..." : "Sign Up"}
           </button>
         </form>
