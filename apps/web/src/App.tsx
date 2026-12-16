@@ -6,8 +6,8 @@ import LineChart from "./components/LineChart";
 import { buildSeedCandles, isStaleJump } from "./components/candle-builder";
 
 const NSE_EXCHANGE = "NSE" as const;
-const SOCKET_URL = "http://13.236.84.160:4000";
 const API_BASE = "http://13.236.84.160:4000";
+const SOCKET_URL = "http://13.236.84.160:4000";
 const PAGES: string[][] = [
   ["HDFCBANK", "VOLTAS", "BHARTIARTL", "SBIN", "ETERNAL", "TCS", "TATASTEEL", "BAJFINANCE"],
   ["TMCV", "PFC", "NETWEB", "KOTAKBANK", "ITC", "ASHOKLEY", "ULTRACEMCO", "IDFCFIRSTB"],
@@ -65,14 +65,15 @@ interface ApiUser {
   createdAt: string;
 }
 
-interface DashboardState {
-  stocks: Array<{
-    symbol: string;
-    chartType: string;
-    timeframe: string;
-    position: number;
-  }>;
-  layout: { columns?: number | "auto"; order?: string[]; expandedId?: string | null };
+interface DashboardStock {
+  id: string;
+  symbol: string;
+  exchange: string;
+  chartType: string;
+  timeframe: string;
+  position: number;
+  instrumentKey?: string;
+  providerInstrumentId?: string;
 }
 
 function quoteFor(quotes: Quote[], instrument: SubscribedInstrument): Quote | undefined {
@@ -93,19 +94,23 @@ function formatVol(v: number): string {
   return Math.round(v).toLocaleString();
 }
 
-// ============ AUTH PAGES ============
+// ============ LOGIN PAGE ============
 
-function LoginPage({ onLogin }: { onLogin: (email: string, password: string) => void }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+function LoginPage({ onLogin, onSwitchToSignup, loading, error }: {
+  onLogin: (email: string, password: string) => void;
+  onSwitchToSignup: () => void;
+  loading: boolean;
+  error: string;
+}) {
+  const [email, setEmail] = useState(localStorage.getItem("tickerdeck_email") || "");
+  const [password, setPassword] = useState(localStorage.getItem("tickerdeck_password") || "");
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0f172a", color: "#fff", fontFamily: "system-ui, -apple-system, sans-serif" }}>
       <div style={{ background: "#1e293b", padding: "40px 48px", borderRadius: 12, boxShadow: "0 10px 40px rgba(0,0,0,0.5)", textAlign: "center", maxWidth: 340, width: "100%" }}>
         <h1 style={{ margin: "0 0 8px", fontSize: 24, letterSpacing: -0.5 }}>TickerDeck</h1>
-        <p style={{ margin: "0 0 20px", color: "#94a3b8", fontSize: 14 }}>{error || "Sign in to continue"}</p>
+        <p style={{ margin: "0 0 8px", color: "#94a3b8", fontSize: 14 }}>Sign in to continue</p>
+        {error && <div style={{ marginBottom: 16, color: "#fca5b0", fontSize: 12 }}>{error}</div>}
         <form onSubmit={(e) => { e.preventDefault(); onLogin(email, password); }} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ textAlign: "left" }}>
             <label style={{ display: "block", marginBottom: 6, fontSize: 13, color: "#cbd5e1" }}>Email</label>
@@ -139,29 +144,33 @@ function LoginPage({ onLogin }: { onLogin: (email: string, password: string) => 
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>
-          <div style={{ marginTop: 16, fontSize: 12, color: "#94a3b8" }}>
-            Don't have an account? <span style={{ color: "#3b82f6", cursor: "pointer", textDecoration: "underline" }} onClick={() => onLogin("", "")}>Sign up</span>
-          </div>
-          <div style={{ marginTop: 12, fontSize: 12, color: "#94a3b8" }}>
-            <span style={{ color: "#3b82f6", cursor: "pointer", textDecoration: "underline" }} onClick={() => onLogin("demo@tickerdeck.local", "demo1234")}>Try demo account</span>
-          </div>
         </form>
+        <div style={{ marginTop: 16, fontSize: 12, color: "#94a3b8" }}>
+          Don't have an account? <span style={{ color: "#3b82f6", cursor: "pointer", textDecoration: "underline" }} onClick={onSwitchToSignup}>Sign up</span>
+        </div>
+        <div style={{ marginTop: 12, fontSize: 12, color: "#94a3b8" }}>
+          <span style={{ color: "#3b82f6", cursor: "pointer", textDecoration: "underline" }} onClick={() => onLogin("demo@tickerdeck.local", "demo1234")}>Try demo account</span>
+        </div>
       </div>
     </div>
   );
 }
 
-function SignupPage({ onSignup }: { onSignup: (email: string, password: string) => void }) {
+function SignupPage({ onSignup, onSwitchToLogin, loading, error }: {
+  onSignup: (email: string, password: string) => void;
+  onSwitchToLogin: () => void;
+  loading: boolean;
+  error: string;
+}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0f172a", color: "#fff", fontFamily: "system-ui, -apple-system, sans-serif" }}>
       <div style={{ background: "#1e293b", padding: "40px 48px", borderRadius: 12, boxShadow: "0 10px 40px rgba(0,0,0,0.5)", textAlign: "center", maxWidth: 340, width: "100%" }}>
         <h1 style={{ margin: "0 0 8px", fontSize: 24, letterSpacing: -0.5 }}>TickerDeck</h1>
-        <p style={{ margin: "0 0 20px", color: "#94a3b8", fontSize: 14 }}>{error || "Create your account"}</p>
+        <p style={{ margin: "0 0 8px", color: "#94a3b8", fontSize: 14 }}>Create your account</p>
+        {error && <div style={{ marginBottom: 16, color: "#fca5b0", fontSize: 12 }}>{error}</div>}
         <form onSubmit={(e) => { e.preventDefault(); onSignup(email, password); }} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ textAlign: "left" }}>
             <label style={{ display: "block", marginBottom: 6, fontSize: 13, color: "#cbd5e1" }}>Email</label>
@@ -195,10 +204,10 @@ function SignupPage({ onSignup }: { onSignup: (email: string, password: string) 
           >
             {loading ? "Creating account..." : "Sign Up"}
           </button>
-          <div style={{ marginTop: 16, fontSize: 12, color: "#94a3b8" }}>
-            Already have an account? <span style={{ color: "#3b82f6", cursor: "pointer", textDecoration: "underline" }} onClick={() => onSignup("", "")}>Sign in</span>
-          </div>
         </form>
+        <div style={{ marginTop: 16, fontSize: 12, color: "#94a3b8" }}>
+          Already have an account? <span style={{ color: "#3b82f6", cursor: "pointer", textDecoration: "underline" }} onClick={onSwitchToLogin}>Sign in</span>
+        </div>
       </div>
     </div>
   );
@@ -217,16 +226,18 @@ export default function App() {
   });
   const [userEmail, setUserEmail] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState("");
+
+  const clearAuthError = useCallback(() => setAuthError(""), []);
 
   const handleLoginSubmit = useCallback((email: string, password: string) => {
     setAuthLoading(true);
-    const emailVal = email || localStorage.getItem("tickerdeck_email") || "";
-    const passwordVal = password || localStorage.getItem("tickerdeck_password") || "";
+    setAuthError("");
     fetch(`${API_BASE}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ email: emailVal, password: passwordVal })
+      body: JSON.stringify({ email, password })
     })
       .then(async (res) => {
         if (!res.ok) {
@@ -236,31 +247,34 @@ export default function App() {
         return res.json();
       })
       .then((data) => {
-        setUserEmail(data.user?.email || emailVal);
+        const user = data.user as ApiUser | undefined;
+        setUserEmail(user?.email || email);
         try {
           localStorage.setItem("tickerdeck_auth", "true");
-          localStorage.setItem("tickerdeck_email", data.user?.email || emailVal);
-          localStorage.setItem("tickerdeck_password", passwordVal);
+          localStorage.setItem("tickerdeck_email", user?.email || email);
+          localStorage.setItem("tickerdeck_password", password);
         } catch {}
         setIsAuthenticated(true);
+        setAuthMode("login");
         setAuthLoading(false);
       })
       .catch((err) => {
-        setErrorState(err.message);
+        setAuthError(err.message);
         setAuthLoading(false);
       });
   }, []);
 
   const handleSignupSubmit = useCallback((email: string, password: string) => {
     if (!email || !password) {
-      setErrorState("Please enter email and password");
+      setAuthError("Please enter email and password");
       return;
     }
     if (password.length < 8) {
-      setErrorState("Password must be at least 8 characters");
+      setAuthError("Password must be at least 8 characters");
       return;
     }
     setAuthLoading(true);
+    setAuthError("");
     fetch(`${API_BASE}/api/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -275,23 +289,22 @@ export default function App() {
         return res.json();
       })
       .then((data) => {
-        setUserEmail(data.user?.email || email);
+        const user = data.user as ApiUser | undefined;
+        setUserEmail(user?.email || email);
         try {
           localStorage.setItem("tickerdeck_auth", "true");
-          localStorage.setItem("tickerdeck_email", data.user?.email || email);
+          localStorage.setItem("tickerdeck_email", user?.email || email);
           localStorage.setItem("tickerdeck_password", password);
         } catch {}
         setIsAuthenticated(true);
+        setAuthMode("login");
         setAuthLoading(false);
       })
       .catch((err) => {
-        setErrorState(err.message);
+        setAuthError(err.message);
         setAuthLoading(false);
       });
   }, []);
-
-  const [errorState, setErrorState] = useState("");
-  const clearError = () => setErrorState("");
 
   if (!isAuthenticated) {
     return (
@@ -300,16 +313,24 @@ export default function App() {
           <h1 style={{ margin: "0 0 8px", fontSize: 24, letterSpacing: -0.5 }}>TickerDeck</h1>
           {authMode === "login" ? (
             <>
-              <LoginPage onLogin={handleLoginSubmit} />
-              {authLoading && <div style={{ marginTop: 12, fontSize: 12, color: "#94a3b8" }}>Authenticating...</div>}
+              <LoginPage
+                onLogin={handleLoginSubmit}
+                onSwitchToSignup={() => setAuthMode("signup")}
+                loading={authLoading}
+                error={authError}
+              />
             </>
           ) : (
             <>
-              <SignupPage onSignup={handleSignupSubmit} />
-              {authLoading && <div style={{ marginTop: 12, fontSize: 12, color: "#94a3b8" }}>Creating account...</div>}
+              <SignupPage
+                onSignup={handleSignupSubmit}
+                onSwitchToLogin={() => setAuthMode("login")}
+                loading={authLoading}
+                error={authError}
+              />
             </>
           )}
-          {errorState && <div style={{ marginTop: 12, color: "#fca5b0", fontSize: 12 }}>{errorState}</div>}
+          {authLoading && <div style={{ marginTop: 12, fontSize: 12, color: "#94a3b8" }}>Processing...</div>}
         </div>
       </div>
     );
@@ -341,6 +362,35 @@ export default function App() {
     setMounted(true);
   }, []);
 
+  // Fetch dashboard stocks on login
+  useEffect(() => {
+    if (!isAuthenticated || !mounted) return;
+    fetch(`${API_BASE}/api/dashboard`, {
+      credentials: "include",
+      cache: "no-store"
+    })
+      .then(async (res) => {
+        if (!res.ok) return;
+        return res.json();
+      })
+      .then((data) => {
+        if (!data || !data.stocks) return;
+        const savedInstruments: SubscribedInstrument[] = data.stocks.map((s: any) => ({
+          id: s.id,
+          symbol: s.symbol,
+          exchange: s.exchange || NSE_EXCHANGE,
+          chartType: s.chartType || "candle",
+          timeframe: s.timeframe || "T1D",
+          position: s.position || 0,
+          providerInstrumentId: s.providerInstrumentId
+        }));
+        setInstruments(savedInstruments);
+      })
+      .catch((err) => {
+        setDashboardError(err.message);
+      });
+  }, [isAuthenticated, mounted]);
+
   const handleLogout = useCallback(() => {
     fetch(`${API_BASE}/api/auth/logout`, {
       method: "POST",
@@ -354,46 +404,57 @@ export default function App() {
     setIsAuthenticated(false);
     setUserEmail("");
     setAuthMode("login");
+    setAuthError("");
+    setDashboardError(null);
     socketRef.current?.close();
     socketRef.current = null;
     setInstruments([]);
     setQuotes([]);
     setCandles({});
-    setDashboardError(null);
     setConnectionState("connecting");
     setMarketStatus(null);
     setLastSyncedAt(null);
     setPage(0);
+    setAuthLoading(false);
   }, []);
 
-  // Fetch dashboard on login
-  useEffect(() => {
-    if (!isAuthenticated || !mounted) return;
-    fetch(`${API_BASE}/api/dashboard`, {
+  const addStock = useCallback((symbol: string) => {
+    if (!mounted || !isAuthenticated) return;
+    fetch(`${API_BASE}/api/dashboard/stocks`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       credentials: "include",
-      cache: "no-store"
+      body: JSON.stringify({ symbol, exchange: NSE_EXCHANGE })
     })
       .then(async (res) => {
-        if (!res.ok) return;
-        return res.json();
-      })
-      .then((data) => {
-        if (!data || !data.stocks) return;
-        setInstruments(
-          data.stocks.map((s: any) => ({
-            symbol: s.symbol,
-            exchange: s.exchange || NSE_EXCHANGE,
-            chartType: s.chartType || "candle",
-            timeframe: s.timeframe || "T1D",
-            position: s.position || 0
-          }))
-        );
-        // Subscribe to these instruments after socket connects
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          setDashboardError(err.error?.message || "Failed to add stock");
+          return;
+        }
+        setDashboardError(null);
+        subscribe();
       })
       .catch((err) => {
         setDashboardError(err.message);
       });
-  }, [isAuthenticated, mounted]);
+  }, [mounted, isAuthenticated, subscribe]);
+
+  const removeStock = useCallback((stockId: string) => {
+    if (!mounted || !isAuthenticated) return;
+    fetch(`${API_BASE}/api/dashboard/stocks/${stockId}`, {
+      method: "DELETE",
+      credentials: "include"
+    })
+      .then(async (res) => {
+        if (!res.ok) return;
+        setDashboardError(null);
+        subscribe();
+      })
+      .catch((err) => {
+        setDashboardError(err.message);
+      });
+  }, [mounted, isAuthenticated, subscribe]);
 
   const handleSubscribed = useCallback((payload: StockSubscribedEvent) => {
     if (!mounted) return;
@@ -586,6 +647,15 @@ export default function App() {
   }, [bootstrap, mounted]);
 
   useEffect(() => {
+    if (!mounted || !isAuthenticated) return;
+    bootstrap();
+    return () => {
+      socketRef.current?.close();
+      socketRef.current = null;
+    };
+  }, [bootstrap, mounted, isAuthenticated]);
+
+  useEffect(() => {
     let disposed = false;
     const load = () => {
       if (!mounted || disposed) return;
@@ -619,24 +689,21 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!mounted || !isAuthenticated) return;
-    bootstrap();
-    return () => {
-      socketRef.current?.close();
-      socketRef.current = null;
-    };
-  }, [bootstrap, mounted, isAuthenticated]);
-
-  useEffect(() => {
     const socket = socketRef.current;
+    if (!socket || connectionState !== "connected") return;
     const keys = instruments.map((i) => i.providerInstrumentId).filter((k): k is string => Boolean(k));
-    if (socket && keys.length > 0) {
+    if (keys.length > 0) {
       socket.emit("stock:unsubscribe", { keys });
     }
     setInstruments([]);
     setQuotes([]);
     setHoverPrices({});
-  }, [activePage]);
+    setTimeout(() => {
+      if (socketRef.current && socketRef.current.connected && mounted) {
+        subscribe();
+      }
+    }, 100);
+  }, [activePage, connectionState, subscribe, mounted]);
 
   const rows = useMemo(() => {
     const result: Array<{ instrument: SubscribedInstrument; quote: Quote }> = [];
@@ -672,28 +739,6 @@ export default function App() {
       Boolean(marketStatus?.isOpen) &&
       Date.now() - quote.receivedAt > staleMs
   ).length;
-
-  const addStock = useCallback((symbol: string) => {
-    if (!mounted || !isAuthenticated) return;
-    fetch(`${API_BASE}/api/dashboard/stocks`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ symbol, exchange: NSE_EXCHANGE })
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          setDashboardError(err.error?.message || "Failed to add stock");
-          return;
-        }
-        setDashboardError(null);
-        subscribe();
-      })
-      .catch((err) => {
-        setDashboardError(err.message);
-      });
-  }, [mounted, isAuthenticated, subscribe]);
 
   return (
     <div className="app">
@@ -765,7 +810,7 @@ export default function App() {
       {sorted.length === 0 ? (
         <div className="empty-state">
           Waiting for market data...
-          {config?.mode === "demo" && <br/> Demo data is simulated.}
+          {config?.mode === "demo" && <span> Demo data is simulated.</span>}
         </div>
       ) : null}
       {sorted.map(({ instrument, quote, serial }) => {

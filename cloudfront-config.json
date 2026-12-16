@@ -1,0 +1,52 @@
+{
+  "DistributionConfig": {
+    "CallerReference": "tickerdeck-frontend-1797432000",
+    "Comment": "TickerDeck Frontend Distribution",
+    "Enabled": true,
+    "Origins": {
+      "Quantity": 1,
+      "Items": [
+        {
+          "Id": "tickerdeck-s3-origin",
+          "DomainName": "tickerdeck-web-frontend-525746261864.s3-website-ap-southeast-2.amazonaws.com",
+          "CustomOriginConfig": {
+            "HTTPPort": 80,
+            "HTTPSPort": 443,
+            "OriginProtocolPolicy": "http-only",
+            "OriginSslProtocols": {
+              "Quantity": 1,
+              "Items": ["TLSv1.2"]
+            }
+          }
+        }
+      ]
+    },
+    "DefaultCacheBehavior": {
+      "TargetOriginId": "tickerdeck-s3-origin",
+      "ViewerProtocolPolicy": "redirect-to-https",
+      "TrustedSigners": {
+        "Enabled": false,
+        "Quantity": 0
+      },
+      "ForwardedValues": {
+        "QueryString": false,
+        "Cookies": {
+          "Forward": "none"
+        }
+      },
+      "MinTTL": 0,
+      "DefaultTTL": 86400,
+      "MaxTTL": 31536000
+    },
+    "CustomErrorResponses": {
+      "Quantity": 1,
+      "Items": [
+        {
+          "ErrorCode": 404,
+          "ResponseCode": "200",
+          "ResponsePagePath": "/index.html"
+        }
+      ]
+    }
+  }
+}
