@@ -102,12 +102,12 @@ function LoginPage({ onLogin, onSwitchToSignup, loading, error }: {
   loading: boolean;
   error: string;
 }) {
-  const [email, setEmail] = useState(localStorage.getItem("tickerdeck_email") || "");
-  const [password, setPassword] = useState(localStorage.getItem("tickerdeck_password") || "");
+  const [email, setEmail] = useState(localStorage.getItem("tickerdeck_email") || "gouravsethi@gmail.com");
+  const [password, setPassword] = useState(localStorage.getItem("tickerdeck_password") || "gourav@1234");
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0f172a", color: "#fff", fontFamily: "system-ui, -apple-system, sans-serif" }}>
-      <div style={{ background: "#1e293b", padding: "40px 48px", borderRadius: 12, boxShadow: "0 10px 40px rgba(0,0,0,0.5)", textAlign: "center", maxWidth: 340, width: "100%" }}>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0f172a", color: "#fff", fontFamily: "system-ui, -apple-system, sans-serif", padding: 20, boxSizing: "border-box" }}>
+      <div style={{ background: "#1e293b", padding: "40px 48px", borderRadius: 12, boxShadow: "0 10px 40px rgba(0,0,0,0.5)", textAlign: "center", maxWidth: 400, width: "100%", boxSizing: "border-box" }}>
         <h1 style={{ margin: "0 0 8px", fontSize: 24, letterSpacing: -0.5 }}>TickerDeck</h1>
         <p style={{ margin: "0 0 8px", color: "#94a3b8", fontSize: 14 }}>Sign in to continue</p>
         {error && <div style={{ marginBottom: 16, color: "#fca5b0", fontSize: 12 }}>{error}</div>}
@@ -166,8 +166,8 @@ function SignupPage({ onSignup, onSwitchToLogin, loading, error }: {
   const [password, setPassword] = useState("");
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0f172a", color: "#fff", fontFamily: "system-ui, -apple-system, sans-serif" }}>
-      <div style={{ background: "#1e293b", padding: "40px 48px", borderRadius: 12, boxShadow: "0 10px 40px rgba(0,0,0,0.5)", textAlign: "center", maxWidth: 340, width: "100%" }}>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0f172a", color: "#fff", fontFamily: "system-ui, -apple-system, sans-serif", padding: 20, boxSizing: "border-box" }}>
+      <div style={{ background: "#1e293b", padding: "40px 48px", borderRadius: 12, boxShadow: "0 10px 40px rgba(0,0,0,0.5)", textAlign: "center", maxWidth: 400, width: "100%", boxSizing: "border-box" }}>
         <h1 style={{ margin: "0 0 8px", fontSize: 24, letterSpacing: -0.5 }}>TickerDeck</h1>
         <p style={{ margin: "0 0 8px", color: "#94a3b8", fontSize: 14 }}>Create your account</p>
         {error && <div style={{ marginBottom: 16, color: "#fca5b0", fontSize: 12 }}>{error}</div>}
@@ -308,8 +308,8 @@ export default function App() {
 
   if (!isAuthenticated) {
     return (
-      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0f172a", color: "#fff", fontFamily: "system-ui, -apple-system, sans-serif" }}>
-        <div style={{ background: "#1e293b", padding: "40px 48px", borderRadius: 12, boxShadow: "0 10px 40px rgba(0,0,0,0.5)", textAlign: "center", maxWidth: 340, width: "100%" }}>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0f172a", color: "#fff", fontFamily: "system-ui, -apple-system, sans-serif", padding: 20, boxSizing: "border-box" }}>
+      <div style={{ background: "#1e293b", padding: "40px 48px", borderRadius: 12, boxShadow: "0 10px 40px rgba(0,0,0,0.5)", textAlign: "center", maxWidth: 400, width: "100%", boxSizing: "border-box" }}>
           <h1 style={{ margin: "0 0 8px", fontSize: 24, letterSpacing: -0.5 }}>TickerDeck</h1>
           {authMode === "login" ? (
             <>
