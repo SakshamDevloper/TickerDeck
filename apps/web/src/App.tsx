@@ -6,8 +6,8 @@ import LineChart from "./components/LineChart";
 import { buildSeedCandles, isStaleJump } from "./components/candle-builder";
 
 const NSE_EXCHANGE = "NSE" as const;
-const API_BASE = "http://d2efqmpd42d0kk.cloudfront.net";
-const SOCKET_URL = "http://d2efqmpd42d0kk.cloudfront.net";
+const API_BASE = "http://tickerdeck-web-frontend-525746261864.s3-website-ap-southeast-2.amazonaws.com";
+const SOCKET_URL = "http://13.236.84.160:4000";
 const PAGES: string[][] = [
   ["HDFCBANK", "VOLTAS", "BHARTIARTL", "SBIN", "ETERNAL", "TCS", "TATASTEEL", "BAJFINANCE"],
   ["TMCV", "PFC", "NETWEB", "KOTAKBANK", "ITC", "ASHOKLEY", "ULTRACEMCO", "IDFCFIRSTB"],
